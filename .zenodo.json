@@ -1,0 +1,21 @@
+{
+  "title": "Unconditional Robin and Lagarias Inequalities up to 53-Free Integers and 10^(10^27.606348) with a Complete Lean 4 Proof of the 34-Free Case",
+  "upload_type": "dataset",
+  "description": "Three-tier unconditional proof of Robin's and Lagarias's inequalities without assuming the Riemann Hypothesis and without new prime enumerations: (1) Tier 1 (34-free, M = 2^34 compact and M = 22,735,417,297 fine, Robin and Lagarias to 10^(10^17.977951), with a complete Lean 4.36.0 formalization of the compact 34-free case from published peer-reviewed inequalities), (2) Tier 2 (45-free, M = 41,642,879,777,121 > 2^45 via direct Mellin kernel, zero symmetry, and simultaneous loss to 10^(10^23.002827)), and (3) Tier 3 (53-free, M = 12,175,816,685,845,571 > 2^53 via direct Mellin kernel, explicit mollified Jensen zero-density bounds, and simultaneous loss to 10^(10^27.606348)). Includes four exact rational JSON certificates, a standalone 384-bit python-flint Arb verifier with six negative controls, and the full 18-file Lean 4.36.0 project.",
+  "creators": [
+    {
+      "name": "Lyle, Wayde",
+      "affiliation": "Independent (Isle of Man)"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "Riemann Hypothesis",
+    "Robin inequality",
+    "Lagarias inequality",
+    "analytic number theory",
+    "zero-density estimate",
+    "interval arithmetic",
+    "Lean 4"
+  ]
+}
