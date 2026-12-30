@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """
 Generate the 3-panel summary figure for the unconditional Robin and Lagarias
-three-tier bounds (34-free, 45-free, 53-free) directly from 384-bit Arb
-(python-flint) evaluations.
+three-tier bounds using historical benchmarks and 384-bit Arb evaluations.
 
-Zero external file dependencies: imports the 202 FKS Table 2 & 3 knots directly
+Uses Matplotlib, NumPy and Pillow. Imports the 202 FKS Table 2 & 3 knots directly
 from verification/verify_all.py and writes figures/fig1_track_a1_robin_breakthrough.png
 under 150,000 bytes via crisp 256-color palette optimization.
 """
@@ -200,9 +199,9 @@ def main():
     ax = axes[0]
     labels_a = [
         "Axler\n2023",
-        "teal-sea\n2025",
+        "teal-sea\n2026",
         "Lyle\n2026",
-        "Tier 1\n(Lean 4)",
+        "Tier 1\n(fine Arb)",
         "Tier 2\n(Sym)",
         "Tier 3\n(Jensen)",
     ]
@@ -210,12 +209,12 @@ def main():
     M_vals = [2**21, 42709615, 4991830819, 22735417297, 41642879777121, 12175816685845571]
     log10_M = [math.log10(m) for m in M_vals]
     llN_idx = [2, 3, 4, 5]
-    llN_vals = [16.575269, 17.977951, to_f(ll_t2), 27.606349]
+    llN_vals = [16.575269, 17.977951, to_f(ll_t2), 27.606348]
 
     x_pos = np.arange(len(labels_a))
     bar_colors = ["#8d99ae", "#6c7a89", "#4a5568", "#2563eb", "#0d9488", "#b91c1c"]
     bars = ax.bar(
-        x_pos, tfree_vals, width=0.58, color=bar_colors,
+        x_pos, tfree_vals, width=0.73, color=bar_colors,
         edgecolor="#1f2933", linewidth=0.8, alpha=0.90, zorder=3,
     )
     for bar, tv in zip(bars, tfree_vals):
@@ -227,9 +226,9 @@ def main():
 
     ax.set_xticks(x_pos)
     ax.set_xticklabels(labels_a, fontsize=8.4)
-    ax.set_ylabel("Unconditional t-free Exponent (t)", color="#1f2933", fontweight="bold")
+    ax.set_ylabel("t-free exponent (t)", color="#1f2933", fontweight="bold")
     ax.set_ylim(0, 64)
-    ax.set_title("A. Unconditional Robin/Lagarias Milestones")
+    ax.set_title("A. Selected bounds and the teal-sea candidate")
 
     ax_r = ax.twinx()
     ax_r.grid(False)
@@ -239,7 +238,7 @@ def main():
     )
     l2 = ax_r.plot(
         llN_idx, llN_vals, "o-", color="#4c1d95", markersize=6.8, linewidth=1.9,
-        markeredgecolor="white", markeredgewidth=0.7, label="log10(log10 N) Robin ceiling", zorder=6,
+        markeredgecolor="white", markeredgewidth=0.7, label="log10(log10 N), rounded", zorder=6,
     )
     ax_r.axhline(to_f(ll_mp21), color="#6b7280", linestyle=":", linewidth=1.1, zorder=2)
     ax_r.text(
@@ -264,6 +263,9 @@ def main():
     ax_r.set_ylabel("log10(M) and log10(log10 N)", color="#4c1d95", fontweight="bold")
     ax_r.set_ylim(0, 33)
     ax_r.legend(handles=l1 + l2, loc="upper left", frameon=True, facecolor="white", framealpha=0.94)
+
+    ax.text(0.5, -0.12, "Fine Arb: M = 22,735,417,297, log10(log10 N) > 17.977951",
+            ha="center", va="top", transform=ax.transAxes, fontsize=8.1, color="#1e40af")
 
     # Panel B
     ax = axes[1]
@@ -324,7 +326,7 @@ def main():
 
     ax.axvline(72.0, color="#374151", linestyle="--", alpha=0.50, linewidth=1.0)
     ax.text(
-        71.6, 2.5e-12, "Buthe\nceiling\nu = 72", ha="right", va="center", fontsize=7.4, color="#374151",
+        71.6, 2.5e-12, "Joint test\nends at\nu = 72", ha="right", va="center", fontsize=7.4, color="#374151",
         bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor="#9ca3af", alpha=0.90, lw=0.6),
     )
     ax.set_xlim(38.5, 75.2)
@@ -335,7 +337,7 @@ def main():
     ax.legend(loc="lower left", frameon=True, facecolor="white", framealpha=0.94)
 
     fig.suptitle(
-        "Unconditional Robin and Lagarias Bounds (21-free -> 32-free -> 34-free -> 45-free -> 53-free)",
+        "Robin and Lagarias bounds through 29 December 2026",
         fontsize=12.6, fontweight="bold", y=1.02,
     )
 
@@ -351,7 +353,7 @@ def main():
     img_q = img.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
     img_q.save(out_path, format="PNG", optimize=True, compress_level=9)
     size = out_path.stat().st_size
-    print(f"Saved {out_path} ({size} bytes, {img.size[0]}x{img.size[1]} px)")
+    print(f"Saved {out_path.name} ({size} bytes, {img.size[0]}x{img.size[1]} px)")
     assert size <= 150_000, f"Figure exceeds 150,000 bytes: {size}"
 
 

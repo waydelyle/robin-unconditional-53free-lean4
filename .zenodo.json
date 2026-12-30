@@ -1,11 +1,12 @@
 {
-  "title": "Unconditional Robin and Lagarias Inequalities up to 53-Free Integers and 10^(10^27.606348) with a Complete Lean 4 Proof of the 34-Free Case",
+  "title": "Robin and Lagarias inequalities through 53-free integers, with compact 34-free in Lean conditional on Robin.Published",
   "upload_type": "dataset",
-  "description": "Three-tier unconditional proof of Robin's and Lagarias's inequalities without assuming the Riemann Hypothesis and without new prime enumerations: (1) Tier 1 (34-free, M = 2^34 compact and M = 22,735,417,297 fine, Robin and Lagarias to 10^(10^17.977951), with a complete Lean 4.36.0 formalization of the compact 34-free case from published peer-reviewed inequalities), (2) Tier 2 (45-free, M = 41,642,879,777,121 > 2^45 via direct Mellin kernel, zero symmetry, and simultaneous loss to 10^(10^23.002827)), and (3) Tier 3 (53-free, M = 12,175,816,685,845,571 > 2^53 via direct Mellin kernel, explicit mollified Jensen zero-density bounds, and simultaneous loss to 10^(10^27.606348)). Includes four exact rational JSON certificates, a standalone 384-bit python-flint Arb verifier with six negative controls, and the full 18-file Lean 4.36.0 project.",
+  "description": "This v1.0.1 archive preserves the RH-independent proof of 29 December 2026, including the explicit circle Jensen derivation and compact Mathlib proof. The paper proves Robin's and Lagarias's inequalities unconditionally through the 53-free class. The compact 34-free result in Lean assumes Robin.Published. The 45-free and 53-free reductions require both Robin.Published and Robin.JointChecks. Derived inputs include the repaired Büthe bound on [1427, 10^19] and unconditional convergence for the integrated identity. For Nicolas (1983), equations (13), (17) and (18), Lemmas 9 and 12 replace the RH-dependent step (14). Four rational certificates are checked in 384-bit Arb. The local sieve through 10^7 leaves the published large prime computation unchanged. The author's 68-free continuation of 30 December 2026 supersedes the numerical bounds (doi:10.5281/zenodo.25794823, https://github.com/waydelyle/robin-lagarias-68free-classical-lean4).",
   "creators": [
     {
       "name": "Lyle, Wayde",
-      "affiliation": "Independent (Isle of Man)"
+      "affiliation": "Independent (Isle of Man)",
+      "orcid": "0009-0002-3379-4540"
     }
   ],
   "license": "MIT",
@@ -17,5 +18,13 @@
     "zero-density estimate",
     "interval arithmetic",
     "Lean 4"
+  ],
+  "version": "1.0.1",
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25794823",
+      "relation": "isContinuedBy",
+      "scheme": "doi"
+    }
   ]
 }

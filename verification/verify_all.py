@@ -70,13 +70,25 @@ def arb_hi(x):
     return x.upper()
 
 
+class RejectedInequality(AssertionError):
+    """An interval proves a violation, as distinct from an inconclusive test."""
+
+    def __init__(self, condition, difference):
+        self.condition = condition
+        super().__init__(f"{condition}: diff={difference}")
+
+
 def assert_gt(a, b, msg=""):
     d = a - b
+    if d.is_finite() and d <= 0:
+        raise RejectedInequality(msg, d)
     assert d.is_finite() and d > 0, f"FAILED strict inequality ({msg}): diff={d}"
 
 
 def assert_ge(a, b, msg=""):
     d = a - b
+    if d.is_finite() and d < 0:
+        raise RejectedInequality(msg, d)
     assert d.is_finite() and arb_lo(d) >= 0, f"FAILED >= inequality ({msg}): diff={d}"
 
 
@@ -204,35 +216,37 @@ def check_buthe(lower_endpoint=1427):
     N = 10_000_000
     sieve = bytearray(b"\x01") * (N + 1)
     sieve[0] = sieve[1] = 0
-    for p in range(2, int(N**0.5) + 1):
+    for p in range(2, math.isqrt(N) + 1):
         if sieve[p]:
             sieve[p * p : N + 1 : p] = bytearray(len(range(p * p, N + 1, p)))
     primes = [i for i, v in enumerate(sieve) if v]
     assert len(primes) == 664579, f"Unexpected pi(10^7)={len(primes)}"
 
-    theta_arb = A(0)
-    exact_max_hi = A(-10)
-    exact_min_lo = A(10)
+    theta = A(0)
+    lower, upper = A("0.05"), A("1.95")
+    min_post = max_pre = regression = None
     for p in primes:
+        x = A(p)
+        root = x.sqrt()
+        if p == 1427:
+            # No intervening jump occurs between 1426.9 and this left limit.
+            y = A("1426.9")
+            regression = (y - theta) / y.sqrt()
+            assert_gt(regression, upper, "Buthe counterexample at 1426.9")
+            assert A("1.961047") < regression < A("1.961048")
         if p > lower_endpoint:
-            val_f = (p - float(theta_arb.mid())) / math.sqrt(p)
-            if val_f > 1.90:
-                val_a = (A(p) - theta_arb) / A(p).sqrt()
-                if val_a > exact_max_hi:
-                    exact_max_hi = val_a
-                if not (val_a <= A("1.95")):
-                    return False, f"Buthe upper violated before p={p}: {val_a}"
-        theta_arb += A(p).log()
-        val_f = (p - float(theta_arb.mid())) / math.sqrt(p)
-        if val_f < 0.30:
-            val_a = (A(p) - theta_arb) / A(p).sqrt()
-            if val_a < exact_min_lo:
-                exact_min_lo = val_a
-            if not (val_a > A("0.05")):
-                return False, f"Buthe lower violated at p={p}: {val_a}"
+            pre = (x - theta) / root
+            assert_le(pre, upper, f"Buthe upper before p={p}")
+            max_pre = pre if max_pre is None else max_arb(max_pre, pre)
+        theta += x.log()
+        post = (x - theta) / root
+        assert_gt(post, lower, f"Buthe lower at p={p}")
+        min_post = post if min_post is None else min_arb(min_post, post)
 
-    val_end_a = (A(N) - theta_arb) / A(N).sqrt()
-    assert_le(val_end_a, A("1.95"), "Buthe terminal 10^7")
+    assert_le((A(N) - theta) / A(N).sqrt(), upper, "Buthe terminal 10^7")
+    assert regression is not None
+    assert A("0.407864") < min_post < A("0.407865")
+    assert A("1.937220") < max_pre < A("1.937221")
 
     ranges = [
         (10**7, "0.81"),
@@ -256,7 +270,9 @@ def check_buthe(lower_endpoint=1427):
         assert_gt(lo_b, A("0.05"), f"Buthe range {y0} lo")
         assert_lt(hi_b, A("1.95"), f"Buthe range {y0} hi")
 
-    return True, f"pi(10^7)=664579, min_lo={exact_min_lo}, max_hi={exact_max_hi}"
+    print(f"[PASS] Buthe regression at x=1426.9: {regression} > 1.95")
+    print(f"[PASS] Repaired Buthe [1427, 10^19]: pi(10^7)={len(primes)}, "
+          f"min_post={min_post}, max_pre={max_pre}")
 
 
 # ============================================================
@@ -494,7 +510,7 @@ def verify_tier1(path, M_override=None, D0_override=None):
 
     Ek = E_k_frozen(k, u_cap, Qk, D0)
     T_thresh = A(1) / (A(1) - (A(1) - A(1) / A(X0)) * (-Ek).exp())
-    assert_lt(A(M), T_thresh, f"Tier 1 M={M} >= T_thresh={T_thresh}")
+    assert_lt(A(M), T_thresh, f"Tier 1 M={M} < T_thresh")
 
     eps_c = A("1.95") / S(u_cap)
     llN = (u_cap + (A(1) - eps_c).log() - LOG10.log()) / LOG10
@@ -655,13 +671,13 @@ def verify_extended(path, W_fn, M_override=None, tamper_bin_c=False):
             seen_cap = True
         if b_frac <= u_cap_frac:
             margin = L_star - B_val - b * S(b) * R_a
-            assert_gt(margin, A(0), f"Support cell {idx} margin <= 0: {margin}")
+            assert_gt(margin, A(0), f"Support cell {idx} margin > 0")
             if margin < min_sup_margin:
                 min_sup_margin = margin
         else:
             assert_gt(L_star, B_val, f"Joint cell {idx} L_star <= B_ab")
             paren = R_a - (L_star - B_val) / (b * S(b)) + (-a).exp() + ell(a.exp())
-            assert_lt(A(M) * paren, A(1), f"Joint cell {idx} M*paren >= 1: {A(M)*paren}")
+            assert_lt(A(M) * paren, A(1), f"Joint cell {idx} M*paren < 1")
             if paren > max_joint_paren:
                 max_joint_paren = paren
 
@@ -671,7 +687,7 @@ def verify_extended(path, W_fn, M_override=None, tamper_bin_c=False):
     a72 = A(72)
     R_72 = h_neg(eps_bound(a72), a72) + A_u(a72) * W_fn(a72)
     far_paren = R_72 + B_ab(a72, None) / (a72 * S(a72)) + ell(a72.exp())
-    assert_lt(A(M) * far_paren, A(1), f"Far test at 72 failed: M*far={A(M)*far_paren}")
+    assert_lt(A(M) * far_paren, A(1), "Far test at 72 M*far < 1")
 
     max_cost = max_arb(max_joint_paren, far_paren)
     M_max = A(1) / max_cost
@@ -714,9 +730,7 @@ def main():
     Q62 = compute_Q_k(62)
     print(f"Q_62   = {Q62}")
 
-    ok, msg = check_buthe(1427)
-    assert ok, msg
-    print(f"[PASS] Repaired Buthe [1427, 10^19]: {msg}")
+    check_buthe()
 
     r1c = verify_tier1(cert_dir / "cert_34free_compact.json")
     print(
@@ -768,18 +782,19 @@ def main():
 
     print("\n=== HOSTILE NEGATIVE CONTROLS (6/6 MUST REJECT) ===")
 
-    def expect_fail(name, fn):
+    def expect_fail(name, condition, fn):
         try:
-            res = fn()
-            if isinstance(res, tuple) and res[0] is False:
-                print(f"[PASS-REJECT] {name}: rejected ({res[1]})")
-                return
-            raise RuntimeError(f"NEGATIVE CONTROL FAILED TO REJECT: {name}")
-        except AssertionError as exc:
+            fn()
+        except RejectedInequality as exc:
+            if exc.condition != condition:
+                raise RuntimeError(f"{name}: expected failure of {condition}, got {exc}") from exc
             print(f"[PASS-REJECT] {name}: rejected ({exc})")
+            return
+        raise RuntimeError(f"NEGATIVE CONTROL FAILED TO REJECT: {name}")
 
     expect_fail(
         "NC1: Tier 3 M+1 (12175816685845572)",
+        "Far test at 72 M*far < 1",
         lambda: verify_extended(
             cert_dir / "cert_53free_mellin_jensen.json",
             lambda a: W_jensen(a, D_k),
@@ -788,6 +803,7 @@ def main():
     )
     expect_fail(
         "NC2: Tier 2 M+1 (41642879777122)",
+        "Joint cell 74 M*paren < 1",
         lambda: verify_extended(
             cert_dir / "cert_45free_mellin_sym.json",
             W_sym,
@@ -796,10 +812,12 @@ def main():
     )
     expect_fail(
         "NC3: Tier 1 35-free (M=2^35)",
+        "Tier 1 M=34359738368 < T_thresh",
         lambda: verify_tier1(cert_dir / "cert_34free_frozen.json", M_override=2**35),
     )
     expect_fail(
-        "NC4: Weakened PT height H/10 = 3e11 on Tier 2",
+        "NC4: Weakened PT height 3e11 on Tier 2",
+        "Support cell 2 margin > 0",
         lambda: verify_extended(
             cert_dir / "cert_45free_mellin_sym.json",
             lambda a: W_sym(a, D_HSW(A(300000000000))),
@@ -807,6 +825,7 @@ def main():
     )
     expect_fail(
         "NC5: Corrupted bin coefficient c+0.01 on Tier 3",
+        "bin 0 c_i nonincreasing",
         lambda: verify_extended(
             cert_dir / "cert_53free_mellin_jensen.json",
             lambda a: W_jensen(a, D_k),
@@ -815,6 +834,7 @@ def main():
     )
     expect_fail(
         "NC6: Unrepaired Buthe lower endpoint 1423",
+        "Buthe upper before p=1427",
         lambda: check_buthe(1423),
     )
 

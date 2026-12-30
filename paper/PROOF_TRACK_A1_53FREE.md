@@ -1,4 +1,4 @@
-# Robin's inequality for 53-free integers
+# Robin and Lagarias inequalities through 53-free integers, with compact 34-free in Lean conditional on `Robin.Published`
 
 ## Abstract
 
@@ -9,7 +9,11 @@ For \(n>5040\) we prove the implication
 \]
 Taking \(p=2\) covers every 53-free integer. We also obtain an unconditional range through a primorial \(N\) with \(\log_{10}\log_{10}N>27.606348\). The proof uses a weighted zeta-zero sum, an explicit mollified Jensen estimate and a way to retain the losses at the other primes while charging a distinguished prime. We give independent weaker conclusions using zero symmetry alone and using a finite integrated explicit formula with a tabulated remote tail.
 
-These results supersede our earlier unconditional 32-free bounds (`https://github.com/waydelyle/robin-lagarias-32free-bounds`, v1.0.0, Zenodo DOI `10.5281/zenodo.25766347`), raising the valuation cutoff by a factor of \(2,439,148\) and extending the unconditional verification range by more than \(11.03\) orders of magnitude in \(\log_{10}\log_{10}N\) (and \(+14.49\) past Morrill and Platt 2021), while advancing \(+32\) binary orders past the published 21-free results of Axler (2023) and Assani, Chester, and Paschal (2026). All finite inequalities carry 384-bit interval certificates. Section 9 identifies the exact scope of the Lean 4.36.0 proofs and the published hypotheses. No assertion about RH is made.
+The paper argument is unconditional. The compact 34-free Lean theorems assume `Robin.Published`, and the 45-free and 53-free reductions assume both `Robin.Published` and `Robin.JointChecks`. Section 9 describes the inputs. We use the published large prime computation without extending it and sieve locally through \(10^7\).
+
+This v1.0.1 archive preserves the RH-independent method of 29 December 2026, including the explicit circle Jensen derivation and the compact Mathlib proof. The author's [68-free continuation](https://github.com/waydelyle/robin-lagarias-68free-classical-lean4) of 30 December 2026 ([DOI 10.5281/zenodo.25794823](https://doi.org/10.5281/zenodo.25794823)) supersedes all three numerical tests here.
+
+The [32-free predecessor](https://github.com/waydelyle/robin-lagarias-32free-bounds) already included the absent-prime test. Earlier benchmarks include the 21-free results of Axler and of Assani, Chester and Paschal, and the [teal-sea 25-free candidate](https://zeta.teal-sea.com/read/hunts/robin_tfree/RESULTS.html) (2026). [Bell's October 2026 support bound](https://github.com/epicycloids/robin-integrality-gap/blob/main/support-bound/main.tex) uses a quasi-RH strip estimate. In November 2026, [Sutherland](https://math.mit.edu/~drew/grh/index.html) reported an RH-based composition with [Robin1984](https://github.com/kimihiro64/Robin1984). [robin-rh](https://github.com/senamakel/robin-rh/blob/main/Unconditional/RobinUnconditional.lean) also composes a formal RH theorem with arithmetic implications.
 
 ## 1. Statements and notation
 
@@ -31,18 +35,18 @@ hold if at least one of the following is true.
 2. \(n\le N(c)\).
 3. Some prime \(p\), possibly absent, satisfies \(p^{v_p(n)+1}\le M\).
 
-| Method | \(c\) | \(M\) | Free class | Lower bound for \(\log_{10}\log_{10}N(c)\) |
-|---|---:|---:|---:|---:|
-| Compact frozen | 41.8 | 17,179,869,184 | 34 | 17.791293 |
-| Fine frozen | 42.229795 | 22,735,417,297 | 34 | 17.977951 |
-| Direct Mellin and symmetry | 53.8 | 41,642,879,777,121 | 45 | 23.002827 |
-| Direct Mellin and Jensen | 64.4 | 12,175,816,685,845,571 | 53 | 27.606348 |
+| Method | \(c\) | \(M\) | Free class | Lower bound for \(\log_{10}\log_{10}N(c)\) | Lean premises beyond the integer and free-class conditions |
+|---|---:|---:|---:|---:|---|
+| Compact frozen | 41.8 | 17,179,869,184 | 34 | 17.791293 | `Robin.Published` |
+| Fine frozen | 42.229795 | 22,735,417,297 | 34 | 17.977951 | `MorrillPlatt` and `Estimates` |
+| Direct Mellin and symmetry | 53.8 | 41,642,879,777,121 | 45 | 23.002827 | `Robin.Published` and `Robin.JointChecks` |
+| Direct Mellin and Jensen | 64.4 | 12,175,816,685,845,571 | 53 | 27.606348 | `Robin.Published` and `Robin.JointChecks` |
 
-For symmetry alone one may also omit the joint loss argument and take \(M=2^{43}\). Theorem 11 determines the best integer cutoff possible with arbitrarily fine rational partitions in the frozen tests. Its existential optimum exceeds the finite JSON witness.
+For symmetry alone one may also omit the joint loss argument and take \(M=2^{43}\). Theorem 11 determines the best integer cutoff possible with arbitrarily fine rational partitions in the relaxed frozen tests defined in Section 5. Its existential optimum exceeds the finite JSON witness.
 
 **Lemma 2 (finite range and comparison).** It suffices to prove Robin's inequality for \(n>x_0\#\).
 
-*Proof.* Morrill and Platt, Integers 21 (2021), [Theorem 5 and Corollary 2](https://math.colgate.edu/~integers/v28/v28.pdf#page=6), cover respectively the range from 5040 through \(10^{10^{13.11485}}\) and from \(13\#=30030\) through \(x_0\#\). We use the published computation. Since \(H_n>\log n+\gamma_E\) by the decreasing harmonic remainder, \(e^{H_n}>ne^{\gamma_E}\) and \(\log H_n>\log\log n>0\) here. This proves the harmonic comparison. Finally \(2^{v_2(n)+1}\le2^t\) for \(t\)-free \(n\). \(\square\)
+*Proof.* Morrill and Platt, Integers 21 (2021), [Theorem 5 and Corollary 2](https://math.colgate.edu/~integers/v28/v28.pdf#page=6), cover respectively the range strictly above 5040 through \(10^{10^{13.11485}}\) and from \(13\#=30030\) through \(x_0\#\). We use the published computation. Since \(H_n>\log n+\gamma_E\) by the decreasing harmonic remainder, \(e^{H_n}>ne^{\gamma_E}\) and \(\log H_n>\log\log n>0\) here. This proves the harmonic comparison. Finally \(2^{v_2(n)+1}\le2^t\) for \(t\)-free \(n\). \(\square\)
 
 ## 2. Prime support and simultaneous losses
 
@@ -99,9 +103,9 @@ For the frozen existence argument alone \(b<s\) can replace \(2b\le s\), provide
 \[
  0.05\sqrt y < y-\theta(y)\le1.95\sqrt y .
 \]
-The left inequality holds from 1. The lower endpoint 1423 for the second inequality would be false. At \(1426.9\) the normalized error exceeds 1.961.
+The left inequality holds from 1. The lower endpoint 1423 for the second inequality would be false. [IEANTN issue 283](https://github.com/teorth/IEANTN/issues/283) disclosed the example \(1426.9\) and the boundary \(1427\) in November 2026. The regression test evaluates the normalized error at \(1426.9\) as \(1.961047\ldots>1.95\).
 
-*Proof.* Through \(10^7\) the verifier sieves 664,579 primes and compares \((y-\theta(y))/\sqrt y\) immediately after every jump with 0.05 and immediately before each prime strictly above 1427 with 1.95. It checks the terminal endpoint. The value at 1 is 1. Between primes the derivative is \((y+\theta(y))/(2y^{3/2})>0\), so this covers all real arguments including 1427 itself.
+*Proof.* Through \(10^7\) the verifier sieves 664,579 primes and compares \((y-\theta(y))/\sqrt y\) immediately after every jump with 0.05 and immediately before each prime strictly above 1427 with 1.95. These direct Arb comparisons give a post-jump minimum of \(0.407864\ldots\) and a maximum admissible left limit of \(1.937220\ldots\). The verifier also checks the terminal endpoint. The value at 1 is 1. Between primes the derivative is \((y+\theta(y))/(2y^{3/2})>0\), so this covers all real arguments including 1427 itself.
 
 For larger arguments use [Buthe (2018), section 6, (6.2), Table 1 and Lemma 1](https://arxiv.org/pdf/1511.02032v2), starting at \(100\), with \(|\psi(t)-t|\le D\sqrt t\) through each indicated upper endpoint. Equations (6.4)-(6.5) bound the normalized theta error between
 \[
@@ -116,7 +120,7 @@ The former increases and the latter decreases here. Direct substitution at the l
 | \(5\cdot10^8\) to \(32\cdot10^{12}\) | .88 | .11411 | 1.933999 |
 | \(32\cdot10^{12}\) to \(10^{19}\) | .94 | .05960 | 1.946443 |
 
-In particular the check uses the published psi estimates independently of the disputed small endpoint. The bounds also follow by writing \(\theta(y)=\sum_k\mu(k)\psi(y^{1/k})\). Partial sums of \(\mu\) starting at 4 are nonpositive through 38. The remaining positive tail is at most \((2/39)y^{1/39}\log^2 y<.82y^{1/3}\le\psi(y^{1/3})\), by \(\psi(t)\le t\log t\), the elementary \(\lfloor\log_2 y\rfloor\le2\log y\), and Rosser-Schoenfeld Theorem 10. For the lower estimate retain negative terms 3 and 5, use nonnegative partial sums from 6 to 12 and bound the rest by \(1.03883\cdot2\log(y)y^{1/13}\) using Theorem 12. The verifier checks these partial sums and the worst tail ratio. \(\square\)
+In particular the check uses the published psi estimates independently of the disputed small endpoint. The bounds also follow by writing \(\theta(y)=\sum_k\mu(k)\psi(y^{1/k})\). Partial sums of \(\mu\) starting at 4 are nonpositive through 38. The remaining positive tail is at most \((2/39)y^{1/39}\log^2 y<.82y^{1/3}\le\psi(y^{1/3})\), by \(\psi(t)\le t\log t\), the elementary \(\lfloor\log_2 y\rfloor\le2\log y\), and Rosser-Schoenfeld Theorem 10. For the lower estimate retain negative terms 3 and 5, use nonnegative partial sums from 6 to 12 and bound the rest by \(1.03883\cdot2\log(y)y^{1/13}\) using Theorem 12. This alternative Möbius argument, including its partial sums and tail ratio, is outside the verifier. \(\square\)
 
 All uses of the 1.95 estimate in the emitted proofs are at least \(\sqrt{x_0}>5.47\cdot10^6\). Smaller roots in the frozen argument use only the left inequality.
 
@@ -163,7 +167,7 @@ Then
  &=D(T).
 \end{aligned}
 \]
-The upper boundary vanishes by \(N_+(v)=O(v\log v)\). In the frozen cross-check, Trudgian (2014), J. Number Theory 134, 280-292, uses coefficients .112, .278 and 2.510 with a constant \(7/8\) that cancels. The verifier checks \(D_{\rm Trud}<D_{\rm HSW}\) at \(3\cdot10^{12}\). The larger HSW value suffices throughout. \(\square\)
+The upper boundary vanishes by \(N_+(v)=O(v\log v)\). In the frozen cross-check, Trudgian (2014), J. Number Theory 134, 280-292, uses coefficients .112, .278 and 2.510 with a constant \(7/8\) that cancels. Substituting the coefficients at \(3\cdot10^{12}\) gives \(D_{\rm Trud}<D_{\rm HSW}\). This auxiliary comparison is external. The verifier uses HSW throughout. \(\square\)
 
 **Lemma 9 (explicit formula).** With \(\psi_1(t)=\int_1^t\psi(y)\,dy\), \(t>1\),
 \[
@@ -187,7 +191,7 @@ For \(\xi(z)=z(z-1)\pi^{-z/2}\Gamma(z/2)\zeta(z)/2\), subtract the logarithmic d
 \[
  \sum_\rho\Re\frac1{\rho(1-\rho)}=2\xi'(1)/\xi(1)=2+\gamma_E-\log(4\pi).
 \]
-Each real part is positive. Platt-Trudgian Theorem 1 puts every zero through \(H=3000175332800\) on the critical line. There \(1/|\rho(\rho+1)|\le1/|\rho|^2\), exactly the latter summand of the identity. For the higher ordinates above the chosen split use \(|\gamma|^{-2}\) and Lemma 8. Finally the trivial series is bounded by \(1/(2t(1-t^{-2}))\), less than \(\zeta'(-1)/\zeta(-1)\), itself less than \(x_0\log(2\pi)\) by Arb Taylor evaluation. Thus the elementary part is between 0 and \(t\log(2\pi)\). \(\square\)
+Each real part is positive. Platt-Trudgian Theorem 1 puts every zero through \(H=3000175332800\) on the critical line. There \(1/|\rho(\rho+1)|\le1/|\rho|^2\), exactly the latter summand of the identity. For the higher ordinates above the chosen split use \(|\gamma|^{-2}\) and Lemma 8. Finally the trivial series is bounded by \(1/(2t(1-t^{-2}))\), less than \(\zeta'(-1)/\zeta(-1)\), itself less than \(x_0\log(2\pi)\) by a separate Arb Taylor evaluation (\(1.9850537244\ldots\), outside the supplied scripts). Thus the elementary part is between 0 and \(t\log(2\pi)\). \(\square\)
 
 ## 5. Tier 1 and the frozen supremum
 
@@ -246,7 +250,13 @@ Its margin exceeds .03898. In the large range Lemma 5 without the exponent term 
 \]
 These bounds exceed 22,735,417,297.26 and 18,908,051,504.15 respectively. This proves the two frozen rows by Lemmas 2-5. A support beyond the cap has \(\omega(n)=\pi(x)>\pi(e^c)\) and \(n\ge x\#>N(c)\).
 
-**Theorem 11 (exact frozen optimum).** In the frozen sufficient tests with arbitrary finite rational partitions the supremal cap \(c_*\) satisfies
+**Relaxed frozen tests.** Fix \(K=3\), \(u_0<c<h_*\) and one knot \(k\in\{59,\ldots,87\}\). Cover \([u_0,c]\) by finitely many cells \([a,v]\) with rational endpoints except \(u_0\). Use rational mesh data as in Lemma 4, including \(r_0\ge1\), with \(g_a(t)=1/2+\log(t)/a\) and the derivative test above. Require \(r_0S(a)\ge1427\), \(d<1-1.95/\sqrt{r_0 S(a)}\), \(bS(v)\le10^{19}\) and \(\min(L,3d)>Z_k(a,v)\). Replace \(2b\le S(a)\) by the missing-prime condition after Lemma 4,
+\[
+ b < S(a)-1.95-Z_k(a,v).
+\]
+Here \(b\) is the last mesh endpoint. The fine JSON cells satisfy this condition too, since \(2b\le S(a)\), \(Z_k(a,v)<3\) and \(S(a)>10^6\). Use \(M<\mathcal T_k(c)\) for the tail. The JSON verifier retains \(2b\le S(a)\) throughout.
+
+**Theorem 11 (exact frozen optimum).** In these relaxed tests with arbitrary finite rational partitions the supremal cap \(c_*\) satisfies
 \[
  42.2298215984872975669<c_*<42.229821598487297573.
 \]
@@ -260,13 +270,13 @@ The maximum attainable integer \(M\) is 22,735,671,416. In particular a 35-free 
 \]
 Then \(c_*\) is the first zero on \(I\) of \(\mathcal L(u)-z\).
 
-Indeed the verifier covers \(I\) by 32 overlapping interval enclosures and checks that 62 minimizes (6) at every point among the 29 knots, \(2<z<3\), \(3D_u(1)>z\), the crossing signs at 1 and 2 and the strict derivative restriction even with \(D_u(2)\). The crossing function increases on \([1,2]\) and the solution depends continuously on \(u\). For a frozen cell containing \(u\), widening the point to that cell can only increase the cost, by the separate endpoint choices in (6) and the theta envelope. Thus the mandatory missing-prime check forces \(b<b_*\). The Buthe check gives \(d\le D_u(r_0)\), while \(dr_0^2g_u(r_0)\le1\). Even when \(r_0<1\), the legacy baseline verifier's acceptance threshold requires \(r_0 S(a)>1423\) (whereas every actual certificate cell satisfies \(r_0 S(a)>7.6\times 10^6 \gg 1427\)), so \(g_u(t)>0\) and \(t^2g_u(t)\) increases for \(t\ge r_0\). Consequently \(d\le d_*\), since otherwise \(r_0>r\) contradicts the crossing.
+The separate script `verification/verify_frozen_optimum.py` covers \(I\) by 32 overlapping interval enclosures and checks that 62 minimizes (6) at every point among the 29 knots, \(2<z<3\), \(3D_u(1)>z\), the crossing signs at 1 and 2 and the strict derivative restriction even with \(D_u(2)\). The crossing function increases on \([1,2]\) and the solution depends continuously on \(u\). For a frozen cell containing \(u\), widening the point to that cell can only increase the cost, by the separate endpoint choices in (6) and the theta envelope. Thus the mandatory missing-prime check forces \(b<b_*\). The Buthe check gives \(d\le D_u(r_0)\), while \(dr_0^2g_u(r_0)\le1\). Since \(r_0\ge1\), \(g_u(t)>0\) and \(t^2g_u(t)\) increases for \(t\ge r_0\). Consequently \(d\le d_*\), since otherwise \(r_0>r\) contradicts the crossing.
 
 Interpret \(L\) as the integral of \(d^2\) up to \(r_0\) followed by \(d c_i/t^2\) on each bin. On \((0,r]\) the integrand is at most \(d_*^2\). Above \(r\) it is at most \(d_*/(t^2g_u(t))\), including any remaining part of the first regime. Integrating up to \(b_*\) by \(w=u/2+\log t\) gives \(\mathcal L(u)\). Thus every covered point requires strict positivity of the gap.
 
 Conversely at any positive gap take rational \(r_0\) just below \(r\), \(d\) just below \(D_u(r_0)\), and \(b\) just below \(b_*\). The ceiling \(b S(u)<10^{19}\) holds throughout \(I\). With \(f_0=dr_0^2g_u(r_0)<1\), the continuous coefficient \(f_0/g_u(t)\) is decreasing and bounded by \(dr_0^2\). Its right-endpoint lower sums, with rational endpoints and coefficients rounded down on a common grid, converge to the integral with factor \(f_0\). The resulting strict finite inequalities persist on a small open interval by continuity. Compactness and a rational subdivision give a finite cover of each closed subinterval preceding the first zero, joined to the fine JSON cover. Endpoint coincidences in the mesh inequalities can be avoided by a common slight decrease. This proves the specification.
 
-For the upper sign the code rounds the crossing upward to 35 decimal places, uses the larger \(D_u\) there and extends the constant integrand up to that rounded point. This majorizes the exact envelope, since above the true crossing \(1/(t^2 g_u(t))\le d_*\). The computed gap at the displayed upper endpoint is below \(-2.52\cdot10^{-19}\). For the lower sign the code appends 42 successive cells, each halving the distance to that upper endpoint, and uses (6) on the whole cell, the lower rounded crossing, strictly reduced \(d,b\), and the factor \(f_0\). Every gap is positive, including the last, above \(1.38\cdot10^{-18}\). These checks prove the strict bracket by continuity. For each knot \(\mathcal T_k(c)\) increases weakly with \(c\). The maximum over all knots at the upper endpoint is below 22,735,671,416.201, while the lower construction at 62 exceeds 22,735,671,416.200. The same integer is therefore attainable and optimal. This existence proof does not assert that the fine JSON realizes it. \(\square\)
+For the upper sign the code rounds the crossing upward to 35 decimal places, uses the larger \(D_u\) there and extends the constant integrand up to that rounded point. This majorizes the exact envelope, since above the true crossing \(1/(t^2 g_u(t))\le d_*\). The computed gap at the displayed upper endpoint is below \(-2.52\cdot10^{-19}\). For the lower sign the code appends 42 successive cells, each halving the distance to that upper endpoint, and uses (6) on the whole cell, the lower rounded crossing at the left endpoint \(a\), and the factor \(f_0\). It subtracts \(10^{-35}\) from each of \(D_a(r_0)\) and \(S(a)-1.95-Z_{62}(a,v)\) to obtain \(d,b\). Strict inequalities permit rational approximations by continuity. Every gap, including the last, exceeds \(1.38\cdot10^{-18}\). These checks prove the strict bracket by continuity. For each knot \(\mathcal T_k(c)\) increases weakly with \(c\). The maximum over all knots at the upper endpoint is below 22,735,671,416.201, while the lower construction at 62 exceeds 22,735,671,416.200. The same integer is therefore attainable and optimal. This existence proof does not assert that the fine JSON realizes it. \(\square\)
 
 ## 6. Direct Mellin integration and Tier 2
 
@@ -321,7 +331,7 @@ Then \(E(x)\le B(a,b)/(su)+R(a)\). For \(b=\infty\) replace the square polynomia
 \[
  u_0,40,48,52,53,53.7,53.8 .
 \]
-The verifier checks \(L_*-B(a,b)-bS(b)R(a)>.0116608\) on each, so the support conclusion follows. Above \(c\), partition into steps of .1 through 72. The checked sign \(L_*>B(a,b)\) permits use of the larger right-endpoint denominator. Equation (3) reduces the test to
+The verifier checks positivity of \(L_*-B(a,b)-bS(b)R(a)\) on each and reports a minimum above .0116608, so the support conclusion follows. Above \(c\), partition into steps of .1 through 72. The checked sign \(L_*>B(a,b)\) permits use of the larger right-endpoint denominator. Equation (3) reduces the test to
 \[
  M\left(R(a)-\frac{L_*-B(a,b)}{bS(b)}+e^{-a}+\ell(e^a)\right)<1. \tag{8}
 \]
@@ -446,6 +456,8 @@ by \(-\log t\ge1-t\) applied to squared relative distance. Integrating the parab
 
 *Proof.* The function of \(\beta\) is increasing. Majorize it by \(w_{800}+\sum_{k=800}^{999}(w_{k+1}-w_k)\mathbf1_{\{\beta\ge k/1000\}}\). Below .800 the first term suffices. Else telescoping gives the right endpoint of the corresponding interval, including 1 in the last interval. Sum against the positive weights \(\gamma^{-2}\). The first inequality follows from monotonicity in \(u\) before any discretization. The verifier tests \(i=\max(650,k-125),\max(650,k-125)+3,\ldots<\min(k,991)\) and all six \(j\). Each test is valid independently, so there is no assumption of optimality in this search. \(\square\)
 
+At \(u=64.4\) and \(u=72\), the ratios of the certified symmetry upper bound to the Jensen upper bound are \(196.5\times\) and \(275.8\times\), respectively. Each pair bounds the same unknown \(W(u)\). The ratios describe the estimates alone.
+
 ## 8. Tier 3 and conclusion
 
 **Theorem 22 (Jensen row).** The last row of Theorem 1 holds.
@@ -473,15 +485,15 @@ at \(c=64.4\). For the frozen rows take \(1.95/S(c)\) at the single endpoint ins
 
 ### Arithmetic of the certificates
 
-The verifier stores the 202 decimal rows as strings, sets 384-bit Arb precision, and refuses optimized Python. The 202 decimal rows are transcribed directly from Tables 2 and 3 of Fiori, Kadiri, and Swidinsky (2023) and independently cross-checked against the published paper text. Each cell endpoint other than the symbolic initial \(u_0\), each mesh endpoint, and every coefficient are integers or rational pairs. The fine frozen generator rounds the crossing and inverse-square spacing to decimal rationals. In the extended certificates integer 128th roots give the geometric positions rounded down to 20 decimal places. Specifically the scaled integer at step \(i\) is the largest \(n\) with \(n^{128}\le(10^{20}\cdot1.395)^{128-i}(10^{20}\cdot1000)^i\). The terminal position is exactly 1000. A coefficient is the lesser of the rounded-down \(.999999/g_a(e_i)\) and \(d r_0^2-i/10^{20}\). The generator's proposals have no authority in verification. The verifier reconstructs each rational, checks adjacent endpoints for exact equality, and tests both branch inequalities and monotonicity in Arb, including the first bin. No approximate equality of balls is used to connect cells. In the Jensen search the minima are interval minima. No binary floating-point estimates enter the proofs.
+The verifier stores the 202 decimal rows as strings, sets 384-bit Arb precision, and refuses optimized Python. The 202 decimal rows are transcribed directly from Tables 2 and 3 of Fiori, Kadiri, and Swidinsky (2023) and independently cross-checked against the published paper text. Each cell endpoint other than the symbolic initial \(u_0\), each mesh endpoint, and every coefficient are integers or rational pairs. The fine frozen generator rounds the crossing and inverse-square spacing to decimal rationals. In the extended certificates integer 128th roots give the geometric positions rounded down to 20 decimal places. Specifically the scaled integer at step \(i\) is the largest \(n\) with \(n^{128}\le(10^{20}\cdot1.395)^{128-i}(10^{20}\cdot1000)^i\). The terminal position is exactly 1000. A coefficient is the lesser of the rounded-down \(.999999/g_a(e_i)\) and \(d r_0^2-i/10^{20}\). The generator's proposals have no authority in verification. The verifier reconstructs each rational, checks adjacent endpoints for exact equality, and tests both branch inequalities and monotonicity in Arb, including the first bin. No approximate equality of balls is used to connect cells. In the Jensen search the minima are interval minima. The angular floor starts from a binary floating-point candidate. The verifier decreases it as needed and proves the resulting lower bound in Arb.
 
-The two extended certificates contain 188 and 87 cells respectively, with 128 bins per cell. There are nine rejection tests. They raise a coefficient, increase each free class with and without increasing its integer cutoff, weaken the Fourier denominator test, delete a cell, move the Buthe lower endpoint to 1423 and increase the theta lower multiplier. Each rejection is checked against the intended failing condition.
+The two extended certificates contain 188 and 87 cells respectively, with 128 bins per cell. The six negative controls in `verification/verify_all.py` require these specific failures, with zero-based indices. Increasing the Jensen cutoff by one fails (9) at 72. Increasing the symmetry cutoff by one fails (8) in cell 74. The fine frozen test rejects \(2^{35}\) at the tail threshold. A symmetry height of \(3\cdot10^{11}\) fails the support margin in cell 2. Adding .01 to the first Jensen coefficient violates monotonicity in bin 0. Starting at 1423 fails the upper bound just before 1427. The regression at 1426.9 is a separate positive check of the counterexample.
 
 ## 9. Scope and independent formal route for 34-free
 
-The Lean project uses a second analytic bound for the same compact mesh. This avoids formalizing the FKS table quadrature in (5). The only hypothesis of the two 34-free results beyond the integer and free-class restrictions is the proposition **Robin.Published**. It records quantitative assertions from the papers as hypotheses. They are not Lean axioms and the project does not reprove the cited literature or its large computations.
+The Lean project uses a second analytic bound for the same compact mesh. This avoids formalizing the FKS table quadrature in (5). The only hypothesis of the two 34-free results beyond the integer and free-class restrictions is the proposition **Robin.Published**. It collects published estimates and two derived inputs, the repaired Büthe bound of Lemma 6 and unconditional convergence for the integrated identity. They are not Lean axioms and the project does not reprove the cited literature or its large computations.
 
-The finite assertion in Lemma 2, Rosser-Schoenfeld (4.20) with the Mertens constant expanded, their Theorem 12, the repaired Buthe bounds, Platt-Trudgian Corollary 1 and FKS row 58 are used explicitly. The common zero index in **Published.zeros** includes both signs and multiplicities. Its fields give the strip, the verified height, a weakened Hadamard bound .05 for any finite on-line subset, the HSW count weakened to \(V\log V\) for any finite subset of height at most \(V\ge3\cdot10^{12}\), and a classical integrated identity. For the count, twice the HSW main term is at most \(V\log V/\pi\) and twice the error is below \(2\log V\) in this range. For the identity we use J.-L. Nicolas, *Petites valeurs de la fonction d'Euler*, J. Number Theory 17 (1983), 375-388, (17)-(19), as quoted in the [proof of Lemma 2.5](https://arxiv.org/pdf/1202.0729) before invoking RH. Equation (4) and Lemma 12 also derive it here. Explicitly, with \(v=\log t\) and \(g(v)=1/v+1/v^2\),
+The finite assertion in Lemma 2, Rosser-Schoenfeld (4.20) with the Mertens constant expanded, their Theorem 12, the repaired Buthe bounds, Platt-Trudgian Corollary 1 and FKS row 58 are used explicitly. The common zero index in **Published.zeros** includes both signs and multiplicities. Its fields give the strip, the verified height, a weakened Hadamard bound .05 for any finite on-line subset, the HSW count weakened to \(V\log V\) for any finite subset of height at most \(V\ge3\cdot10^{12}\), and a classical integrated identity. For the count, twice the HSW main term is at most \(V\log V/\pi\) and twice the error is below \(2\log V\) in this range. For the identity compare Nicolas (1983), equations (13), (17) and (18). Lemmas 9 and 12 replace the RH-dependent step (14) unconditionally. Lemma 9 supplies the integrated explicit formula and Lemma 12 justifies passage to the limit by a summable inverse-square majorant. Explicitly, with \(v=\log t\) and \(g(v)=1/v+1/v^2\),
 \[
  \int_x^\infty(t-\psi(t))f(t)\,dt
  =J_1(x)+\sum_\rho\int_u^\infty g(v)\Re(e^{(\rho-1)v}/\rho)\,dv,
@@ -496,26 +508,27 @@ For clarity, these are the estimates carried out in Lean.
 3. Integrate each transformed zero term by parts on a finite interval, using primitive \(\Re(e^{(\rho-1)v}/(\rho(\rho-1)))\) for the wave. Since \(g\) decreases, both endpoints plus its total variation cost \(2g(u)e^{-(1-\beta)u}/(|\rho||1-\rho|)\). The bound passes to the infinite interval. The dyadic count in \((V,2V]\) costs at most \(2\log(2V)/V\) in inverse-square mass. Induction gives \(4(\log V+2)/V\) for every finite union starting at \(V\), by \(\log2<1\). Starting at \(3\cdot10^{12}\) gives at most \(5\cdot10^{-11}\). The total oscillation allowance including \(J_1\) is \(0.11/(su)+4\cdot10^{-12}\).
 4. The concrete envelope is therefore \(2.25/(su)+41/10^{13}\). Its normalized value below 41.8 is less than 2.68 using \(s\le1.4\cdot10^9\). Above 41.8 use \(s\ge1.1\cdot10^9\) and the cost \(\ell(x_0)\) to compare with \(\ell(2^{34})\). The same six coefficients in Section 5 work uniformly over all three compact intervals. One universally quantified mesh proof covers their union. The compact cover is explicitly recorded by **compactRanges**, **compact_cover** and **compact_row**. A Lucas certificate proves primality of \(x_0\). This proves the numerical structure independently of the JSON parser.
 
-The formal statements **theorem_34free_robin** and **theorem_34free_lagarias** have no remaining numerical parameter. The formal **theorem_45free_simultaneous** and **theorem_53free_simultaneous** prove the arithmetic implication from **JointChecks** at their stated parameters. This further premise consists of the support cells, the adjusted cells with \(E\) replaced by \(E-1/M+\ell(x)+1/x\) up to 72, and the pure far comparison. Sections 6-8 and the Arb verifier supply those estimates on paper. The Lean project proves the bijection, the distinguished loss in both cases, the withheld minimum, the joint budget and its consequences. It also proves the paired-sum inequality given the reflected sums. The extended numerical estimates and the Jensen analysis remain outside Lean.
+The formal statements **theorem_34free_robin** and **theorem_34free_lagarias** have no remaining numerical parameter. The formal **theorem_45free_simultaneous** and **theorem_53free_simultaneous** require both `Robin.Published` and `Robin.JointChecks` at their stated parameters. The latter includes the cap order, the bound on `M`, the support cells, the adjusted cells with \(E\) replaced by \(E-1/M+\ell(x)+1/x\) up to 72, and the pure far comparison. Sections 6-8 justify the estimates analytically and the Arb verifier checks the finite inequalities. The Lean project proves the bijection, the distinguished loss in both cases, the withheld minimum, the joint budget and its consequences. It also proves the paired-sum inequality given the reflected sums. The extended numerical estimates and the Jensen analysis remain outside Lean.
 
 ### Reproduction
 
-Use Python with `python-flint >= 0.9.0` and Lean/Lake `v4.36.0` on the path. Run the following from the repository root:
+Use Python with `python-flint >= 0.9.0` and the pinned Lean and Mathlib `v4.36.0`. The pinned Lean toolchain was unavailable for v1.0.1, so the build and kernel replay below remain unverified for this revision. Run from the repository root.
 
 ~~~sh
-python3 verification/verify_all.py
+python3 -B verification/verify_all.py
+python3 -B verification/verify_frozen_optimum.py
 lake build
 lake env lean Robin.lean
 for mod in Robin.Base Robin.Factors Robin.Reduction Robin.Bins Robin.Tail \
            Robin.Main Robin.Analytic Robin.Prime Robin.Mesh Robin.Bridge \
            Robin.Kernel Robin.Powers Robin.Oscillation Robin.Zeros Robin.Compact \
            Robin.Published Robin.Simultaneous; do
-  lake env leanchecker -v "$mod"
+  lake env leanchecker -v "$mod" || exit 1
 done
 shasum -a 256 -c SHA256SUMS
 ~~~
 
-The standalone verifier checks all four JSON certificates in `certificates/` (including their SHA-256 digests), certifies primality of \(x_0\) via a deterministic Lucas chain, verifies the repaired Buthe range \([1427, 10^{19}]\), computes the explicit mollified Jensen zero-density bounds (Lemmas 16-21), and confirms rejection of all six hostile negative controls. The Lean axiom audit in `Robin.lean` checks proof dependencies across all 42 public declarations, while the printed theorem types disclose all mathematical premises.
+The standalone verifier checks all four JSON certificates in `certificates/` (including their SHA-256 digests), certifies primality of \(x_0\) via a deterministic Lucas chain, verifies the repaired Buthe range \([1427, 10^{19}]\), computes the explicit mollified Jensen zero-density bounds (Lemmas 16-21), and confirms rejection of all six hostile negative controls. The second script checks the numerical inequalities of Theorem 11. The file `Robin.lean` requests 42 dependency reports and prints the four principal theorem types.
 
 ## References
 
@@ -527,7 +540,7 @@ The standalone verifier checks all four JSON certificates in `certificates/` (in
 6. T. Morrill and D. J. Platt (2021), *Robin's inequality for 20-free integers*, Integers 21, #A28.
 7. D. J. Platt and T. S. Trudgian (2021), *The Riemann hypothesis is true up to \(3\cdot 10^{12}\)*, Bull. Lond. Math. Soc. 53(3), 792-797 (`arXiv:2004.09765`).
 8. E. Hasanalizade, Q. Shen, and P.-J. Wong (2022), *Counting zeros of the Riemann zeta function*, J. Number Theory 235, 219-241 (`arXiv:2107.06506`).
-9. A. Fiori, H. Kadiri, and J. Swidinsky (2023), *Sharper bounds for the Chebyshev function \(\theta(x)\)*, J. Math. Anal. Appl. 527(2), 127426 (`arXiv:2206.12557`).
-10. C. Axler (2023), *Effective estimates for some functions defined over primes*, Integers 23, #A22.
-11. I. Assani, A. Chester, and A. Paschal (2026), *Robin's inequality for 21-free integers*.
+9. Fiori, Kadiri, and Swidinsky, *Sharper bounds for the error term in the prime number theorem*, *Research in Number Theory* 9, 63 (2023), [doi:10.1007/s40993-023-00454-w](https://doi.org/10.1007/s40993-023-00454-w).
+10. Axler, *On Robin's inequality*, *The Ramanujan Journal* 61, 909-919 (2023), [doi:10.1007/s11139-022-00683-0](https://doi.org/10.1007/s11139-022-00683-0).
+11. Assani, Chester, and Paschal, [*On Robin's Inequality and the Kaneko-Lagarias Inequality*](https://math.colgate.edu/~integers/aa86/aa86.pdf), *Integers* 26, A86 (2026).
 12. W. Lyle (2026), *Unconditional 32-Free Robin and Lagarias Bounds*, v1.0.0, `https://github.com/waydelyle/robin-lagarias-32free-bounds`, Zenodo DOI `10.5281/zenodo.25766347` (superseded by the present work).
